@@ -98,6 +98,28 @@ create table if not exists public.ai_conversations (
   created_at timestamptz not null default now()
 );
 
+create or replace function public.handle_new_user_profile()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, email, full_name, role)
+  values (
+    new.id,
+    coalesce(new.email, ''),
+    nullif(new.raw_user_meta_data ->> 'full_name', ''),
+    'standard_user'::public.app_role
+  )
+  on conflict (id) do update
+    set email = excluded.email,
+        full_name = coalesce(excluded.full_name, public.profiles.full_name);
+
+  return new;
+end;
+$$;
+
 create or replace function public.current_role()
 returns public.app_role
 language sql
@@ -257,3 +279,8 @@ drop trigger if exists trg_payment_configs_updated_at on public.payment_configs;
 create trigger trg_payment_configs_updated_at
 before update on public.payment_configs
 for each row execute function public.set_updated_at();
+
+drop trigger if exists trg_auth_user_profile on auth.users;
+create trigger trg_auth_user_profile
+after insert on auth.users
+for each row execute function public.handle_new_user_profile();
