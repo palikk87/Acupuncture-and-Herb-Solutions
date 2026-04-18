@@ -88,15 +88,38 @@ export const getSessionContext = cache(async (): Promise<SessionContext | null> 
     throw error;
   }
 
-  const role = parseRole(profile?.role);
-  const permissions = parsePermissions(profile?.permissions);
+  let normalizedProfile = profile ?? null;
+  if (!normalizedProfile) {
+    const { data: createdProfile, error: createProfileError } = await supabase
+      .from("profiles")
+      .insert({
+        id: user.id,
+        email: user.email ?? "",
+        full_name:
+          typeof user.user_metadata?.full_name === "string"
+            ? user.user_metadata.full_name
+            : null,
+        role: "standard_user",
+      })
+      .select("*")
+      .single<ProfileRow>();
+
+    if (createProfileError) {
+      throw createProfileError;
+    }
+
+    normalizedProfile = createdProfile;
+  }
+
+  const role = parseRole(normalizedProfile?.role);
+  const permissions = parsePermissions(normalizedProfile?.permissions);
 
   return {
     userId: user.id,
     email: user.email ?? null,
     role,
     permissions,
-    profile: profile ?? null,
+    profile: normalizedProfile,
   };
 });
 

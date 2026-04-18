@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { APP_NAME, ROLE_LABELS } from "@/lib/constants";
 import type { Role } from "@/lib/types";
+import { SignOutButton } from "@/components/sign-out-button";
 
 type NavigationProps = {
   role?: Role | null;
@@ -46,7 +47,10 @@ export function Navigation({ role }: NavigationProps) {
       </nav>
       <div className="nav-meta">
         {role ? (
-          <span>{ROLE_LABELS[role]}</span>
+          <div className="nav-auth">
+            <span>{ROLE_LABELS[role]}</span>
+            <SignOutButton />
+          </div>
         ) : (
           <Link href="/login" className="nav-pill">
             Sign In

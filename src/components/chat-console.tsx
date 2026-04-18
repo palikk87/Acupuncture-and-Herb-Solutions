@@ -94,7 +94,8 @@ export function ChatConsole() {
               <ul>
                 {response.productRecommendations.map((product) => (
                   <li key={product.id}>
-                    <strong>{product.name}</strong> - ${product.priceCents / 100}
+                    <strong>{product.name}</strong> - $
+                    {(product.priceCents / 100).toFixed(2)}
                     <div className="muted">{product.summary}</div>
                   </li>
                 ))}
@@ -111,6 +112,18 @@ export function ChatConsole() {
                 {response.practitionerRecommendations.map((practitioner) => (
                   <li key={practitioner.id}>
                     <strong>{practitioner.fullName}</strong> - {practitioner.specialty}
+                    {practitioner.calendlyEventTypeUrl ? (
+                      <div>
+                        <a
+                          href={practitioner.calendlyEventTypeUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-link"
+                        >
+                          Open booking link
+                        </a>
+                      </div>
+                    ) : null}
                   </li>
                 ))}
               </ul>

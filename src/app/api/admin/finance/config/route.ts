@@ -28,7 +28,7 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  const session = await requireRole(["admin", "super_admin"]);
+  const session = await requireRole(["super_admin"]);
   const parsed = financialConfigSchema.safeParse(await request.json());
   if (!parsed.success) {
     return Response.json({ error: parsed.error.flatten() }, { status: 400 });
@@ -39,11 +39,24 @@ export async function PUT(request: Request) {
     ...parsed.data,
     updated_by: session.userId,
   };
-  const { data, error } = await supabase
+
+  const { data: existingConfig, error: existingError } = await supabase
     .from("payment_configs")
-    .upsert(payload, { onConflict: "gateway" })
-    .select("*")
-    .single();
+    .select("id")
+    .eq("gateway", payload.gateway)
+    .order("updated_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (existingError) {
+    return Response.json({ error: existingError.message }, { status: 500 });
+  }
+
+  const mutation = existingConfig
+    ? supabase.from("payment_configs").update(payload).eq("id", existingConfig.id)
+    : supabase.from("payment_configs").insert(payload);
+
+  const { data, error } = await mutation.select("*").single();
 
   if (error) {
     return Response.json({ error: error.message }, { status: 500 });

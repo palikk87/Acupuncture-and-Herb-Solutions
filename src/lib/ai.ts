@@ -12,6 +12,7 @@ type HerbalSuggestion = {
 type PractitionerSuggestion = {
   id: string;
   fullName: string;
+  specialty: string;
   specialties: string[];
   calendlyEventTypeUrl: string | null;
   bio: string | null;
@@ -64,6 +65,7 @@ export function buildConsultantResponse(
     .map((practitioner) => ({
       id: practitioner.id,
       fullName: practitioner.name,
+      specialty: practitioner.specialty,
       specialties: practitioner.specialty
         .split(",")
         .map((entry) => entry.trim())

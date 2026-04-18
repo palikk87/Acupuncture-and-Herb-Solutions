@@ -1,19 +1,22 @@
 import { requireRole } from "@/lib/auth";
 import {
+  getActivePaymentConfig,
   getAdminAppointments,
   getAdminInventory,
   getAdminPractitioners,
   getAdminProfiles,
 } from "@/lib/data";
+import { AdminDashboardClient } from "@/components/admin-dashboard-client";
 
 export default async function AdminPage() {
-  await requireRole(["admin", "super_admin"]);
+  const session = await requireRole(["admin", "super_admin"]);
 
-  const [users, practitioners, products, appointments] = await Promise.all([
+  const [users, practitioners, products, appointments, financeConfig] = await Promise.all([
     getAdminProfiles(),
     getAdminPractitioners(),
     getAdminInventory(),
     getAdminAppointments(),
+    getActivePaymentConfig(),
   ]);
 
   return (
@@ -74,6 +77,28 @@ export default async function AdminPage() {
             </tbody>
           </table>
         )}
+      </article>
+
+      <article className="panel">
+        <h2>Management Actions</h2>
+        <p className="muted">
+          Add new products and practitioners directly from the dashboard. Finance
+          updates are limited to super admins.
+        </p>
+        <AdminDashboardClient
+          initialFinanceConfig={
+            financeConfig
+              ? {
+                  gateway: financeConfig.gateway,
+                  merchant_id: financeConfig.merchant_id,
+                  tax_rate: financeConfig.tax_rate,
+                  mode: financeConfig.mode,
+                  is_active: financeConfig.is_active,
+                }
+              : null
+          }
+          canConfigureFinance={session.role === "super_admin"}
+        />
       </article>
     </section>
   );

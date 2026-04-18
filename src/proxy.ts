@@ -4,7 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import { env } from "@/lib/env";
 import type { AppRole } from "@/lib/types";
 
-const PROTECTED_PREFIXES = ["/bookings", "/admin", "/super-admin"];
+const PROTECTED_PREFIXES = ["/bookings", "/chat", "/admin", "/super-admin"];
 const ADMIN_PREFIXES = ["/admin"];
 const SUPER_ADMIN_PREFIXES = ["/super-admin"];
 

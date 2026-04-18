@@ -74,6 +74,15 @@ export async function POST(request: NextRequest) {
     );
 
     if (error) {
+      if (error.message.includes("relation") && error.message.includes("system_settings")) {
+        return NextResponse.json(
+          {
+            error:
+              "Supabase system_settings table is not installed. Apply the latest schema migration before using supabase_setting updates.",
+          },
+          { status: 501 },
+        );
+      }
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 

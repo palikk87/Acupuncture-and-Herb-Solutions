@@ -1,27 +1,50 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { AuthForm } from "@/components/auth-form";
+import { getSessionContext } from "@/lib/auth";
 
-export default function LoginPage() {
+type LoginPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+function normalizeNext(
+  value: string | string[] | undefined,
+  fallback = "/",
+): string {
+  if (typeof value !== "string" || !value.startsWith("/")) {
+    return fallback;
+  }
+  return value;
+}
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const session = await getSessionContext();
+  const resolvedSearch = await searchParams;
+  const nextPath = normalizeNext(resolvedSearch.next, "/");
+
+  if (session) {
+    redirect(nextPath);
+  }
+
   return (
-    <section className="page">
-      <h1>Sign In</h1>
-      <p>
-        Authentication is handled by Supabase. Connect your Supabase project
-        and wire your preferred auth UI (email/password, magic links, or OAuth)
-        to start signing users in.
+    <section className="page-stack">
+      <article className="panel">
+        <h1>Welcome Back</h1>
+        <p className="muted">
+          Sign in to access personalized consultations, booking history, and
+          role-based management tools.
+        </p>
+      </article>
+
+      <AuthForm redirectTo={nextPath} />
+
+      <p className="muted">
+        By continuing, you agree this platform provides wellness education and
+        coordination support, not emergency medical care.
       </p>
-      <ol className="stack">
-        <li>Create a Supabase project and set environment variables.</li>
-        <li>Enable desired auth providers from Supabase Auth settings.</li>
-        <li>
-          Add your custom login UI or link to a hosted flow from this page.
-        </li>
-      </ol>
-      <p>
-        After login, users can access role-based navigation automatically using
-        data from the <code>profiles</code> table.
-      </p>
-      <Link href="/" className="button secondary">
-        Return to landing page
+
+      <Link href="/" className="text-link">
+        Return to home
       </Link>
     </section>
   );
